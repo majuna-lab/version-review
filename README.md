@@ -68,6 +68,10 @@ Version Review works offline. It connects to the internet only to check a Pro li
 
 Version Review doesn't collect usage data.
 
+## Source code
+
+Version Review is closed source. The source code is kept in a private repository. This repository holds the license, the manifest and the release builds. `main.js` in each release is not minified or obfuscated, so you can read exactly what runs.
+
 ## Requirements
 
 - Obsidian 1.8.7 or later
