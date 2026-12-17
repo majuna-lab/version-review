@@ -81,6 +81,9 @@ class ExitModal extends Modal {
 	}
 }
 
+// 사람이 친 입력이면 InputEvent(inputType 있음), 코드가 보낸 new Event("input")이면 아님
+const isInputEvent = (e: Event): e is InputEvent => "inputType" in e;
+
 export class VersionReviewView extends FileView {
 	// 파일 목록에서 다른 문서를 눌러도 이 발표 탭은 바뀌지 않음
 	navigation = false;
@@ -1555,8 +1558,8 @@ export class VersionReviewView extends FileView {
 			h.select(ta.selectionStart, ta.selectionEnd);
 		});
 		ta.addEventListener("input", (e) => {
-			if (!("inputType" in e) || (e as InputEvent).isComposing) return; // 직접 보낸 input(높이 맞추기)·한글 조합 중은 건너뜀
-			h.change(now(), kindOf((e as InputEvent).inputType), Date.now());
+			if (!isInputEvent(e) || e.isComposing) return; // 직접 보낸 input(높이 맞추기)·한글 조합 중은 건너뜀
+			h.change(now(), kindOf(e.inputType), Date.now());
 		});
 		ta.addEventListener("compositionend", () => {
 			composing = false;

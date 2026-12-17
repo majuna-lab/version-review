@@ -40,7 +40,7 @@ export function sanitize(html: string): DocumentFragment {
 		FORBID_TAGS: ["style", "form"],
 		ALLOWED_URI_REGEXP: /^(?:(?:https?|app|mailto|tel):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
 		RETURN_DOM_FRAGMENT: true,
-	});
+	}) ?? createFragment(); // 3.5부터 읽지 못하면 null → 아무것도 안 보여 줌
 }
 
 export const mdToHtml = (md: string) => marked.parse(obsidianSyntax(md).replace(/\t/g, "  "), { async: false }) as string;
@@ -58,7 +58,7 @@ export function resolveImages(root: HTMLElement, app: App, sourcePath: string, o
 		} else if (src && !/^(https?:|data:|app:)/i.test(src)) {
 			// 일반 md 그림 ![](경로) — 상대 경로도 vault에서 찾음
 			let path = src;
-			try { path = decodeURI(src); } catch (_) { /* 그대로 */ }
+			try { path = decodeURI(src); } catch { /* 그대로 */ }
 			file = app.metadataCache.getFirstLinkpathDest(path, sourcePath);
 			if (!file) return missing(img, path);
 		} else {

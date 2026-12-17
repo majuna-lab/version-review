@@ -86,5 +86,5 @@ Copyright (c) 2026 majuna. All rights reserved. See [LICENSE](LICENSE).
 `main.js` includes the following open-source libraries:
 
 - [marked](https://github.com/markedjs/marked) 12.0.2 — MIT License. Copyright (c) 2018+, MarkedJS. Copyright (c) 2011-2018, Christopher Jeffrey.
-- [jsdiff](https://github.com/kpdecker/jsdiff) 5.2.0 — BSD 3-Clause License. Copyright (c) 2009-2015, Kevin Decker.
-- [DOMPurify](https://github.com/cure53/DOMPurify) 3.4.17 — Apache License 2.0 or Mozilla Public License 2.0. Copyright (c) Cure53 and other contributors.
+- [jsdiff](https://github.com/kpdecker/jsdiff) 5.2.2 — BSD 3-Clause License. Copyright (c) 2009-2015, Kevin Decker.
+- [DOMPurify](https://github.com/cure53/DOMPurify) 3.5.1 — Apache License 2.0 or Mozilla Public License 2.0. Copyright (c) Cure53 and other contributors.

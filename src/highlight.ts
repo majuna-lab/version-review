@@ -48,7 +48,7 @@ function rangeIn(el: HTMLElement, s: number, e: number) {
 const NAME = "version-review";
 const owners = new Map<string, Map<object, Range[]>>();
 function publish(win: Window, name: string) {
-	const css = (win as Window & typeof globalThis).CSS;
+	const css = (win as unknown as { CSS?: typeof CSS }).CSS; // 팝아웃 창이면 그 창의 CSS
 	if (!css?.highlights) return;
 	const all = Array.from(owners.get(name)?.values() ?? []).flat().filter((r) => r.startContainer.ownerDocument === win.document);
 	(css.highlights as unknown as Map<string, Highlight>).set(name, new Highlight(...all)); // TS 타입엔 Map 함수가 빠져 있음
