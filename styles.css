@@ -1,0 +1,1022 @@
+/* Version Review 발표 화면. HTML(md 발표 모드.html)의 모양을 옮기고, 글꼴·색은 Obsidian 테마 변수를 따름 */
+.vr-root {
+	--vr-z: 1;
+	--vr-chg: #c2410c; /* 바뀜 표시 주황 (3단계부터 사용) */
+	position: relative;
+	overflow: hidden;
+	container-type: inline-size; /* 단축키 카드가 탭 폭에 맞춰 한 줄로 바뀜 */
+	padding: 0 !important;
+	outline: none;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-family: var(--font-text);
+}
+.theme-dark .vr-root {
+	--vr-chg: #fb923c;
+}
+.vr-root *,
+.vr-root *::before,
+.vr-root *::after {
+	box-sizing: border-box;
+}
+.vr-root kbd {
+	font-family: inherit;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 5px;
+	padding: 1px 6px;
+	font-size: 12px;
+	background: none;
+}
+.vr-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.vr-hidden {
+	display: none !important;
+}
+
+/* 시작 화면 */
+.vr-start {
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 20px;
+	background: var(--background-primary);
+	transition: opacity 0.4s;
+}
+.vr-start.vr-hide {
+	opacity: 0;
+	pointer-events: none;
+}
+.vr-start-title {
+	font-size: 22px;
+	font-weight: 600;
+	margin: 0;
+	padding: 0 16px;
+	text-align: center;
+	word-break: keep-all;
+}
+.vr-root .vr-play {
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	corner-shape: round; /* Obsidian 테마가 버튼을 둥근 네모(superellipse)로 바꾸는 것을 원으로 되돌림 */
+	border: 0;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-size: 26px;
+	padding: 0 0 0 6px;
+	cursor: pointer;
+	box-shadow: none;
+}
+.vr-root .vr-play:hover {
+	transform: scale(1.05);
+	background: var(--interactive-accent-hover);
+}
+.vr-resume {
+	font-size: 14px;
+	margin-top: -8px;
+	text-align: center;
+	padding: 0 16px;
+}
+.vr-keys-min {
+	display: flex;
+	gap: 18px;
+	color: var(--text-muted);
+	font-size: 14px;
+	flex-wrap: wrap;
+	justify-content: center;
+	padding: 0 16px;
+}
+.vr-root button.vr-link kbd {
+	margin-left: 4px;
+}
+.vr-keys-min kbd {
+	margin-right: 2px;
+}
+.vr-root button.vr-link {
+	font: inherit;
+	font-size: 14px;
+	color: var(--text-accent);
+	background: none;
+	border: 0;
+	box-shadow: none;
+	cursor: pointer;
+	padding: 4px 8px;
+	height: auto;
+}
+
+/* 발표 영역: 트랙을 위아래로 옮겨 섹션을 넘김 */
+.vr-stage {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+.vr-track {
+	font-size: calc(16px * var(--vr-z));
+	position: absolute;
+	left: 50%;
+	width: min(calc(760px * var(--vr-z)), calc(100% - 32px));
+	transform: translateX(-50%);
+	will-change: transform;
+}
+.vr-track.vr-anim {
+	transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.vr-sec {
+	padding: 28px 0;
+	transition: opacity 0.6s, filter 0.6s;
+	opacity: 0.08;
+}
+.vr-sec.vr-prev {
+	opacity: 0.22;
+	filter: blur(0.6px);
+}
+.vr-sec.vr-next {
+	opacity: 0.32;
+	filter: blur(0.4px);
+}
+.vr-sec.vr-cur {
+	opacity: 1;
+	filter: none;
+}
+/* 긴 섹션: 지금 읽는 소제목 묶음만 진하게 */
+.vr-sec .vr-body > * {
+	transition: opacity 0.4s;
+}
+.vr-sec.vr-cur .vr-body > .vr-dim {
+	opacity: 0.25;
+}
+/* 지금 읽는 소제목에 옅은 띠. 모든 소제목에 같은 여백을 줘 켜고 꺼도 글자 자리·높이가 그대로 */
+.vr-sec .vr-body > h3 {
+	padding: 0.3em 0.6em;
+	margin-left: -0.6em;
+	border-radius: 6px;
+	transition: opacity 0.4s, background-color 0.4s;
+}
+.vr-sec.vr-cur .vr-body > h3.vr-now {
+	background-color: color-mix(in srgb, var(--text-accent) 12%, transparent);
+}
+.vr-sec h2 {
+	font-size: 2.125em;
+	margin: 0 0 18px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+	color: var(--text-normal);
+}
+.vr-body {
+	word-break: keep-all;
+	font-size: 1.3125em;
+	line-height: 1.65;
+}
+.vr-body h3 {
+	font-size: 0.762em;
+	color: var(--text-accent);
+	font-weight: 600;
+	margin: 2.75em 0 0.6em;
+	letter-spacing: 0.01em;
+}
+.vr-body h3:first-child {
+	margin-top: 8px;
+}
+.vr-body ul,
+.vr-body ol {
+	margin: 0;
+	padding-left: 1.1em;
+}
+.vr-body li {
+	margin: 6px 0;
+}
+.vr-body li::marker {
+	color: var(--text-muted);
+}
+.vr-body code {
+	font-size: 0.85em;
+	background: var(--background-modifier-border);
+	border-radius: 4px;
+	padding: 1px 5px;
+}
+.vr-body p {
+	margin: 8px 0;
+}
+.vr-body mark {
+	background: var(--text-highlight-bg);
+	color: inherit;
+	border-radius: 3px;
+}
+.vr-body a {
+	color: var(--text-accent);
+}
+/* 표: 넓으면 표 안에서 가로 스크롤 */
+.vr-tbl {
+	overflow-x: auto;
+	margin: 14px 0;
+}
+.vr-body table {
+	border-collapse: collapse;
+	font-size: 0.82em;
+	line-height: 1.5;
+	min-width: 60%;
+}
+.vr-body th,
+.vr-body td {
+	border: 1px solid var(--background-modifier-border);
+	padding: 7px 12px;
+	text-align: left;
+	vertical-align: top;
+}
+.vr-body th {
+	font-weight: 600;
+	background: color-mix(in srgb, var(--background-modifier-border) 45%, transparent);
+}
+/* 표: 마우스가 있는 행에 옅은 배경 */
+.vr-sec.vr-cur .vr-body tr:hover > td {
+	background: color-mix(in srgb, var(--interactive-accent) 7%, transparent);
+}
+/* 그림: 처음부터 본문 폭. 클릭하면 크게 보기 */
+.vr-body img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 10px 0;
+	border-radius: 8px;
+}
+.vr-body img[width] {
+	width: auto;
+	max-width: 100%;
+}
+.vr-sec.vr-cur .vr-body img {
+	cursor: zoom-in;
+}
+.vr-img-missing {
+	display: inline-block;
+	font-size: 0.8em;
+	color: var(--text-muted);
+	border: 1px dashed var(--background-modifier-border);
+	border-radius: 8px;
+	padding: 10px 14px;
+	margin: 6px 0;
+}
+/* 참고 줄: 화면에서만 「※ 참고:」 (md에는 저장 안 함). 지금 내용이라 본문색 */
+.vr-note {
+	display: block;
+	font-size: 0.85em;
+}
+.vr-note-label::before {
+	content: "※ ";
+}
+
+/* 변경 표시 (HTML 「변경 표시 모양 확정 11/23」): 바뀜 = 주황 글씨 · 회색 = 수정 전·지운 말 전용 */
+.vr-root ins {
+	text-decoration: none;
+}
+.vr-root ins.chg {
+	color: var(--vr-chg);
+}
+/* 방금 저장한 부분: 글자색은 그대로, 주황 밑줄 2px (HTML과 같음) */
+.vr-root ins.saved {
+	color: inherit;
+	text-decoration: underline 2px var(--vr-chg);
+	text-underline-offset: 3px;
+	text-decoration-skip-ink: none;
+}
+.vr-root ins.saved img {
+	box-shadow: 0 5px 0 -3px var(--vr-chg);
+}
+.vr-root .vr-saved-ga {
+	color: inherit;
+	text-decoration: underline 2px var(--vr-chg);
+	text-underline-offset: 3px;
+}
+/* 제목처럼 큰 글씨에서도 취소선이 획에 묻히지 않게 */
+.vr-root del {
+	color: var(--text-muted);
+	text-decoration: line-through;
+	text-decoration-color: var(--text-muted);
+	text-decoration-thickness: max(1px, 0.07em);
+	/* 지운 말·바꾸기 전 말은 원래 자리에 작게 (수정 전·후가 같은 크기로 섞이지 않게) */
+	font-size: 0.72em;
+	font-weight: 400;
+}
+.vr-root del.old {
+	margin-right: 0.25em;
+}
+/* 많이 바뀐 줄: 수정 전 문장은 바뀐 줄 위에 한 줄 차지. 목록 기호는 새 문장(.now) 옆에 직접 그림 */
+.vr-root .was {
+	display: block;
+	font-size: 0.62em;
+	line-height: 1.45;
+	color: var(--text-muted);
+	font-weight: 400;
+	margin: 4px 0 1px;
+}
+.vr-root .now {
+	display: block;
+}
+.vr-sec h2 .was {
+	font-size: 0.45em;
+	font-weight: 500;
+	letter-spacing: 0;
+}
+.vr-body li:has(> .was) {
+	list-style: none;
+}
+.vr-body li:has(> .was) > .now {
+	position: relative;
+}
+.vr-body li:has(> .was) > .now::before {
+	content: "";
+	position: absolute;
+	left: -0.78em;
+	top: 0.69em;
+	width: 0.27em;
+	height: 0.27em;
+	border-radius: 50%;
+	background: var(--text-muted);
+}
+.vr-body ul ul > li:has(> .was) > .now::before {
+	background: none;
+	border: 1.3px solid var(--text-muted);
+}
+/* 표 칸 값이 통째로 바뀌면 옛 값은 위에 작게 취소선 (바꾼 말 규칙과 통일) */
+.vr-body td .was,
+.vr-body th .was {
+	font-size: 0.8em;
+	text-decoration: line-through;
+	text-decoration-color: var(--text-muted);
+	text-decoration-thickness: max(1px, 0.07em);
+}
+/* 그림: 바뀐 그림은 주황 테두리 + 「바뀜」 딱지(그림 위 바깥), 지운 그림은 흐리게 */
+.vr-body ins:has(> img) {
+	display: block;
+	position: relative;
+	width: fit-content;
+	max-width: 100%;
+}
+.vr-body ins.chg img {
+	outline: 1.5px solid var(--vr-chg);
+	outline-offset: 3px;
+}
+.vr-body ins.chg:has(> img) {
+	padding-top: 18px;
+}
+.vr-body ins.chg:has(> img)::before {
+	content: "바뀜";
+	position: absolute;
+	top: 0;
+	left: -3px;
+	z-index: 1;
+	background: var(--vr-chg);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	padding: 4px 7px;
+	border-radius: 5px;
+	pointer-events: none;
+}
+.vr-body del img {
+	opacity: 0.35;
+	filter: grayscale(1);
+	width: auto;
+	max-width: 100%;
+	max-height: 22vh;
+}
+/* D: 수정 전 내용 끄기 */
+.vr-hide-del del,
+.vr-hide-del .was,
+.vr-hide-del .vr-del-line {
+	display: none;
+}
+/* 범례·단축키 카드의 「가」 */
+.vr-ga {
+	color: var(--vr-chg);
+	font-weight: 700;
+	margin-right: 4px;
+}
+.vr-help-k .vr-ga {
+	font-size: 16px;
+	line-height: 1;
+	margin: 0;
+}
+
+/* 표지 · 끝 화면 */
+.vr-sec.vr-cover {
+	padding: 40px 0 60px;
+}
+.vr-cover-type {
+	font-size: 1em;
+	font-weight: 600;
+	color: var(--text-accent);
+	margin-bottom: 10px;
+}
+.vr-cover-title {
+	font-size: 3em;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	margin: 0 0 14px;
+	line-height: 1.2;
+	word-break: keep-all;
+}
+.vr-cover-meta {
+	font-size: 1em;
+	color: var(--text-muted);
+}
+.vr-sec.vr-end {
+	padding: 60px 0;
+	text-align: center;
+}
+.vr-thanks {
+	font-size: 2.75em;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	margin-bottom: 32px;
+}
+.vr-end-btns {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+}
+.vr-root .vr-end-btns button {
+	font: inherit;
+	font-size: 1.25em;
+	font-weight: 500;
+	padding: 8px 18px;
+	height: auto;
+	border-radius: 10px;
+	border: 0;
+	box-shadow: none;
+	background: none;
+	color: var(--text-accent);
+	cursor: pointer;
+}
+.vr-root .vr-end-btns button.vr-sel {
+	background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+}
+.vr-end-btns .vr-sc {
+	font-weight: 400;
+	opacity: 0.8;
+}
+.vr-sec:not(.vr-cur) .vr-end-btns {
+	pointer-events: none;
+}
+
+/* 진행 막대 */
+.vr-bar {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 3px;
+	width: 0;
+	background: var(--interactive-accent);
+	transition: width 0.6s;
+	z-index: 4;
+}
+
+/* 아래 바: 평소 숨김, 마우스를 아래 끝으로 내리거나 섹션이 바뀌면 올라옴 */
+.vr-hud {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: 3;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 14px;
+	color: var(--text-muted);
+	font-size: 13px;
+	padding: 8px 16px 40px; /* 아래쪽은 Obsidian 상태 표시줄(오른쪽 아래)에 가리지 않게 띄움 */
+	flex-wrap: wrap;
+	background: color-mix(in srgb, var(--background-primary) 82%, transparent);
+	backdrop-filter: blur(10px);
+	transform: translateY(100%);
+	opacity: 0;
+	transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+}
+.vr-hud::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 100%;
+	height: 28px;
+	pointer-events: none;
+	background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--background-primary) 82%, transparent));
+}
+.vr-hud.vr-show {
+	transform: none;
+	opacity: 1;
+}
+.vr-root .vr-hud button.vr-link {
+	font-size: 13px;
+	padding: 3px 4px;
+}
+
+/* 그림 크게 보기 */
+.vr-zoom {
+	position: absolute;
+	inset: 0;
+	z-index: 12;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	overflow: hidden;
+	background: color-mix(in srgb, var(--background-primary) 92%, transparent);
+	cursor: zoom-out;
+}
+.vr-zoom.vr-show {
+	display: flex;
+}
+.vr-zoom img {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+	border-radius: 8px;
+	box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+	transform-origin: center;
+	will-change: transform;
+}
+
+/* 단축키 카드 */
+.vr-help {
+	position: absolute;
+	inset: 0;
+	z-index: 11;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(0, 0, 0, 0.25);
+}
+.vr-help.vr-show {
+	display: flex;
+}
+.vr-help-card {
+	position: relative;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 16px;
+	padding: 26px 28px 14px;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); /* 탭 폭에 따라 3열 → 2열 → 1열 */
+	gap: 28px;
+	width: min(900px, 100%);
+	max-height: calc(100% - 32px);
+	overflow: auto;
+	word-break: keep-all; /* 한국어 낱말 중간에서 줄이 꺾이지 않게 (「복|사만」) */
+}
+.vr-help h4 {
+	margin: 0 0 12px;
+	font-size: 13px;
+	color: var(--text-accent);
+	letter-spacing: 0.04em;
+}
+/* 열마다 키 칸 폭을 그 열의 가장 넓은 키에 맞춤 (최소 48px) — Windows 「Ctrl+↑」처럼 긴 키도 한 줄로, 같은 열의 설명은 같은 자리에서 시작 */
+.vr-help-col {
+	display: grid;
+	grid-template-columns: minmax(48px, max-content) 1fr;
+	column-gap: 10px; /* 아래 줄(subgrid)과 같게 — 다르면 칸이 반씩 좁아짐 */
+	align-content: start;
+}
+.vr-help-col h4 {
+	grid-column: 1 / -1;
+}
+.vr-help-row {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: subgrid;
+	align-items: start;
+	gap: 10px;
+	font-size: 14px;
+	line-height: 24px;
+	margin-bottom: 10px;
+}
+.vr-help-row small {
+	color: var(--text-muted);
+	font-size: 12px;
+	line-height: 1.4;
+}
+.vr-help-row small.vr-help-sub {
+	display: block;
+}
+.vr-help-k {
+	display: flex;
+	flex-direction: column; /* 키 여러 개(굵게·기울임·링크)는 위아래로 하나씩 */
+	justify-content: center;
+	align-items: center;
+	gap: 4px;
+	min-height: 24px;
+}
+/* 키 여러 개면 가장 넓은 키에 폭을 맞춤 (⌘I만 좁아 보이지 않게) */
+.vr-help-k:has(> kbd + kbd) {
+	display: grid;
+	justify-content: center;
+}
+.vr-help-k kbd {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 26px;
+	height: 22px;
+	padding: 0 6px;
+	line-height: 1;
+	white-space: nowrap;
+}
+.vr-help-k svg {
+	width: 20px;
+	height: 20px;
+}
+/* 닫기는 카드 맨 아래 오른쪽 줄 — 카드가 스크롤돼도 내용 위에 겹치지 않게 흐름 안에 둠 (absolute면 처음 화면 바닥에 박혀 스크롤 때 내용과 겹침)
+   넓을 때 자리는 예전과 같게: 카드 오른쪽에서 18px · 아래에서 14px (padding 28 - 10 · 아래 padding 14) */
+.vr-help-close {
+	grid-column: 1 / -1;
+	justify-self: end;
+	margin: -18px -10px 0 0;
+}
+
+/* 형광펜 (글에 ==를 넣지 않고 CSS Custom Highlight API로 칠함) */
+.vr-root {
+	--vr-hl: rgba(255, 214, 10, 0.45);
+	/* 수정 칸·더블클릭 강조 배경: Obsidian 강조색(기본 보라)을 따름 (11/27 사용자 결정) */
+	--vr-emph: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.12);
+}
+.theme-dark .vr-root {
+	--vr-hl: rgba(255, 214, 10, 0.32);
+	--vr-emph: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.2);
+}
+::highlight(version-review) {
+	background-color: rgba(255, 214, 10, 0.45);
+}
+.theme-dark ::highlight(version-review) {
+	background-color: rgba(255, 214, 10, 0.32);
+}
+.vr-body mark {
+	background: var(--vr-hl);
+	color: inherit;
+	border-radius: 3px;
+}
+
+/* Obsidian은 앱 전체에 글자 선택을 꺼 둠 → 발표 본문만 드래그(형광펜)할 수 있게 켬 */
+.vr-track .vr-sec {
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+/* 클릭해서 바로 수정 */
+.vr-cur .vr-body li,
+.vr-cur .vr-body p,
+.vr-cur .vr-body td,
+.vr-cur .vr-body th,
+.vr-cur h2,
+.vr-cur .vr-body h3,
+.vr-cur .vr-cover-type,
+.vr-cur .vr-cover-title,
+.vr-cur .vr-cover-meta > span {
+	cursor: text;
+}
+/* Obsidian 입력칸 기본 모양(테두리·배경·초점)보다 강하게 */
+.vr-root textarea.vr-line-edit,
+.vr-root textarea.vr-line-edit:hover,
+.vr-root textarea.vr-line-edit:focus,
+.vr-root textarea.vr-line-edit:focus-visible {
+	height: var(--vr-ta-h, auto);
+	display: block;
+	width: 100%;
+	min-height: 0;
+	font: inherit;
+	color: inherit;
+	letter-spacing: inherit;
+	line-height: inherit;
+	background: var(--vr-emph);
+	border: 0;
+	border-bottom: 1.5px solid var(--text-accent); /* 배경과 같은 강조색 계열, 진하게 */
+	border-radius: 4px 4px 0 0;
+	padding: 0 4px;
+	margin: 0 -4px;
+	resize: none;
+	overflow: hidden;
+	outline: none;
+	box-shadow: none;
+}
+
+/* 섹션 전체 수정 (E) */
+/* Obsidian 입력칸 기본 모양(테두리·배경·초점)보다 강하게 */
+.vr-root textarea.vr-editor,
+.vr-root textarea.vr-editor:hover,
+.vr-root textarea.vr-editor:focus,
+.vr-root textarea.vr-editor:focus-visible {
+	height: var(--vr-ta-h, auto);
+	display: block;
+	width: 100%;
+	font-family: var(--font-text);
+	font-size: 1.0625em;
+	line-height: 1.7;
+	color: var(--text-normal);
+	background: transparent;
+	border: 1.5px solid var(--vr-chg);
+	border-radius: 10px;
+	padding: 14px 16px;
+	resize: none;
+	overflow: hidden;
+	outline: none;
+	box-shadow: none;
+}
+.vr-edit-tip {
+	font-size: 0.8125em;
+	color: var(--vr-chg);
+	margin: 0 0 8px;
+}
+
+/* 더블클릭 강조 */
+.vr-emph-target {
+	transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.35s, font-weight 0.1s;
+	transform-origin: left center;
+	border-radius: 6px;
+}
+.vr-emph {
+	transform: scale(1.06);
+	font-weight: 700;
+	background-color: var(--vr-emph);
+}
+@media (prefers-reduced-motion: reduce) {
+	.vr-emph-target {
+		transition: none;
+	}
+}
+
+/* 6단계: 저장 안 한 수정 안내 · 끝내기 확인 창 */
+.vr-draft {
+	font-size: 14px;
+	color: var(--vr-chg);
+	text-align: center;
+	padding: 0 16px;
+}
+.vr-exit {
+	width: min(380px, calc(100vw - 32px));
+}
+.vr-exit .vr-exit-btns {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.vr-exit .vr-exit-btns button {
+	width: 100%;
+	font-size: 15px;
+	padding: 10px;
+	height: auto;
+}
+.vr-exit .vr-exit-hint {
+	margin-top: 14px;
+	font-size: 13px;
+	color: var(--text-muted);
+	text-align: center;
+}
+
+/* 8단계: Pro 체험 안내 · 🔒 · 키 넣기 · 잠김 창 */
+.vr-pro-line {
+	font-size: 13px;
+	white-space: pre-line;
+	color: var(--text-muted);
+	text-align: center;
+	padding: 0 16px;
+}
+.vr-lock {
+	display: none;
+	margin-left: 6px;
+	color: var(--text-muted);
+	vertical-align: -2px;
+}
+.vr-lock svg {
+	width: 13px;
+	height: 13px;
+}
+.vr-locked .vr-lock {
+	display: inline-flex;
+}
+.vr-key-row {
+	display: flex;
+	gap: 8px;
+	margin: 12px 0 6px;
+}
+.vr-key-row input {
+	flex: 1;
+	min-width: 0;
+}
+/* 키는 고정폭 글꼴로 (안내 글은 보통 글꼴 — 한글 안내가 띄엄띄엄 보이지 않게) */
+.vr-key-row input:not(:placeholder-shown) {
+	font-family: var(--font-monospace);
+}
+.vr-key-msg {
+	min-height: 1.4em;
+	font-size: 13px;
+	color: var(--text-muted);
+	white-space: pre-line;
+}
+.vr-key-msg.vr-key-bad {
+	color: var(--text-error);
+}
+.vr-pro-btns {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 14px;
+}
+.vr-pro-modal {
+	width: min(440px, calc(100vw - 32px));
+}
+.vr-pro-modal p,
+.vr-pro-status {
+	white-space: pre-line;
+}
+/* 설정 화면: 두 문장 안내는 문장마다 줄바꿈 · 키 입력칸은 설명 아래 너비 가득 */
+.vr-settings .setting-item-description {
+	white-space: pre-line;
+}
+.vr-key-setting .setting-item-info {
+	flex: 1;
+}
+
+/* ── AI 메모: 구간은 보라 점선 밑줄 + 옅은 배경 (형광펜 노랑과 구분) · 카드는 오른쪽 여백 칸, 좁은 탭에선 구간 끝 줄 아래 */
+::highlight(version-review-memo) {
+	background-color: color-mix(in srgb, var(--interactive-accent) 13%, transparent);
+	text-decoration: underline dashed var(--interactive-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 5px;
+}
+.vr-root .vr-memo-card {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5em;
+	width: fit-content;
+	max-width: 100%;
+	margin: 0.4em 0 0.3em;
+	padding: 0.35em 0.75em 0.35em 0.45em;
+	border-left: 3px solid var(--interactive-accent);
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--interactive-accent) 9%, var(--background-primary));
+	color: var(--text-normal);
+	font-size: 0.62em;
+	font-weight: 400;
+	font-style: normal;
+	line-height: 1.5;
+	letter-spacing: 0;
+	text-align: left;
+	cursor: pointer;
+	user-select: none;
+}
+.vr-root h2 .vr-memo-card,
+.vr-root h3 .vr-memo-card {
+	font-size: 0.45em;
+}
+.vr-root .vr-memo-card:hover {
+	background: color-mix(in srgb, var(--interactive-accent) 16%, var(--background-primary));
+}
+.vr-root .vr-memo-card:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 2px;
+}
+.vr-memo-no {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.6em;
+	height: 1.6em;
+	margin-top: 0.05em;
+	border-radius: 50%;
+	corner-shape: round;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-size: 0.85em;
+	font-weight: 600;
+}
+/* 카드는 한 줄로 줄이고 「…」, 누르면(잠김일 때) 전문 펼침 */
+.vr-memo-text {
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.vr-memo-open .vr-memo-text {
+	white-space: pre-wrap;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.vr-root textarea.vr-memo-input {
+	word-break: keep-all; /* 한국어 낱말 중간에서 줄이 꺾이지 않게 */
+}
+/* 카드에 마우스를 올린 메모 구간 · 쓰는 중인 메모 구간은 진하게 */
+::highlight(version-review-memo-on) {
+	background-color: color-mix(in srgb, var(--interactive-accent) 32%, transparent);
+	text-decoration: underline solid var(--interactive-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 5px;
+}
+/* 오른쪽 여백 칸 (메모가 있고 탭이 넓을 때, view.ts setMarginMode). 글 칸 폭은 그대로 두고 트랙을 칸만큼 넓힘 */
+.vr-root.vr-margin {
+	--vr-col: calc(250px * var(--vr-z));
+}
+.vr-root.vr-margin .vr-track {
+	width: min(calc(760px * var(--vr-z) + var(--vr-col)), calc(100% - 32px));
+}
+.vr-root.vr-margin .vr-sec {
+	position: relative;
+	padding-right: var(--vr-col);
+}
+.vr-root.vr-margin .vr-sec > .vr-memo-card {
+	position: absolute;
+	top: var(--vr-card-y, 0);
+	right: 0;
+	width: calc(var(--vr-col) - 26px);
+	max-width: none;
+	margin: 0;
+	font-size: 0.8125em;
+}
+.vr-root .vr-memo-editing {
+	position: relative;
+	cursor: default;
+	width: min(100%, 34em);
+}
+/* 메모 쓰는 카드: 오른쪽 위 × = 닫기 · 아래 왼쪽 휴지통 = 지우기 · 아래 오른쪽 저장. 글 칸이 × 밑으로 들어가지 않게 오른쪽을 비움 */
+.vr-root .vr-memo-editing {
+	padding-right: 2.1em;
+}
+.vr-root .vr-memo-close,
+.vr-root .vr-memo-del {
+	width: 1.7em;
+	height: 1.7em;
+	padding: 0.25em;
+	color: var(--text-muted);
+}
+.vr-root .vr-memo-close {
+	position: absolute;
+	top: 0.2em;
+	right: 0.2em;
+}
+.vr-root .vr-memo-close svg,
+.vr-root .vr-memo-del svg {
+	width: 100%;
+	height: 100%;
+}
+.vr-root .vr-memo-del:hover {
+	color: var(--text-error);
+	background: color-mix(in srgb, var(--text-error) 12%, transparent);
+}
+.vr-root .vr-memo-actions .vr-memo-save {
+	margin-left: auto; /* 휴지통이 없어도(새 메모) 저장은 오른쪽 */
+}
+.vr-root.vr-margin .vr-sec > .vr-memo-editing {
+	z-index: 1;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.vr-memo-box {
+	flex: 1;
+	min-width: 0;
+}
+.vr-root textarea.vr-memo-input,
+.vr-root textarea.vr-memo-input:hover,
+.vr-root textarea.vr-memo-input:focus {
+	display: block;
+	width: 100%;
+	height: var(--vr-ta-h, auto);
+	min-height: 1.9em;
+	padding: 0.2em 0.4em;
+	border: 1px solid var(--interactive-accent);
+	border-radius: 4px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font: inherit;
+	resize: none;
+	overflow: hidden;
+	box-shadow: none;
+	user-select: text;
+}
+.vr-memo-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4em;
+	margin-top: 0.4em;
+}
+.vr-memo-actions button {
+	font-size: 0.95em;
+	padding: 0.15em 0.8em;
+	height: auto;
+}
+.vr-memo-hint {
+	color: var(--text-muted);
+	font-size: 0.9em;
+}

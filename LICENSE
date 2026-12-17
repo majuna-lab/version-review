@@ -1,10 +1,13 @@
 Version Review
 Copyright (c) 2026 majuna. All rights reserved.
 
-This software (the plugin files main.js, manifest.json and styles.css,
-and any accompanying documentation) is licensed, not sold.
+This software (the source code in this repository, the plugin files main.js,
+manifest.json and styles.css, and any accompanying documentation) is
+licensed, not sold. The source code is published so that users can review
+it. Publishing it does not make it open source.
 
 You may:
+- Read the source code to see what the software does.
 - Install and use the software in your own Obsidian vaults for personal
   or work use.
 - Use the Pro features only with a valid license key purchased from majuna.
@@ -15,6 +18,7 @@ You may not:
   plugin installation and update process.
 - Modify the software to remove, disable or bypass the license key check,
   or share a version that does so.
+- Use the source code, in whole or in part, in other software.
 - Share, publish or resell license keys.
 
 The software is provided "as is", without warranty of any kind, express or

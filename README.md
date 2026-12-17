@@ -70,7 +70,7 @@ Version Review doesn't collect usage data.
 
 ## Source code
 
-Version Review is closed source. The source code is kept in a private repository. This repository holds the license, the manifest and the release builds. `main.js` in each release is not minified or obfuscated, so you can read exactly what runs.
+Version Review is source-available, not open source. The source code is in this repository so you can check exactly what the plugin does, and `main.js` in each release is not minified or obfuscated. You may read the code, but the [LICENSE](LICENSE) doesn't allow copying it, redistributing it or bypassing the license key check.
 
 ## Requirements
 
