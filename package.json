@@ -1,6 +1,6 @@
 {
 	"name": "version-review",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Read a markdown note section by section and see what changed from its previous version",
 	"main": "main.js",
 	"type": "module",

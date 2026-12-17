@@ -924,10 +924,9 @@ export class VersionReviewView extends FileView {
 		const r = this.zoomEl.getBoundingClientRect();
 		if (nw && nh) {
 			const f = Math.min((r.width - 32) / nw, (r.height - 32) / nh);
-			this.zoomImg.style.width = `${Math.round(nw * f)}px`;
-			this.zoomImg.style.height = `${Math.round(nh * f)}px`;
+			this.zoomImg.setCssStyles({ width: `${Math.round(nw * f)}px`, height: `${Math.round(nh * f)}px` });
 		} else {
-			this.zoomImg.style.width = this.zoomImg.style.height = "";
+			this.zoomImg.setCssStyles({ width: "", height: "" });
 		}
 	}
 	private closeZoom() {
